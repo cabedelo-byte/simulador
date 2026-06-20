@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+<meta name="theme-color" content="#0f1f38"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Locação"/>
+<title>Simulador de Locação</title>
+<link rel="manifest" href="manifest.json"/>
+<style>
+/* ── Reset & Base ─────────────────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:   #0f1f38;
+  --blue:   #1a3a6b;
+  --mid:    #2259a8;
+  --sky:    #3b82c4;
+  --amber:  #f59e0b;
+  --amber2: #d97706;
+  --green:  #16a34a;
+  --red:    #dc2626;
+  --bg:     #f0f4f8;
+  --card:   #ffffff;
+  --border: #d1dce8;
+  --text:   #1e293b;
+  --muted:  #64748b;
+  --inp:    #f8fafc;
+  --inp-b:  #cbd5e1;
+  --radius: 12px;
+  --shadow: 0 2px 12px rgba(15,31,56,.10);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Segoe UI',system-ui,-apple-system,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  min-height:100dvh;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+
+/* ── Topbar ───────────────────────────────────────────────── */
+.topbar{
+  background:linear-gradient(135deg,var(--navy) 0%,var(--blue) 100%);
+  color:#fff;
+  padding:0 16px;
+  display:flex;align-items:center;justify-content:space-between;
+  height:60px;
+  position:sticky;top:0;z-index:100;
+  box-shadow:0 2px 16px rgba(0,0,0,.3);
+}
+.topbar-title{display:flex;align-items:center;gap:10px}
+.topbar-icon{
+  width:36px;height:36px;background:var(--amber);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+  flex-shrink:0;
+}
+.topbar h1{font-size:15px;font-weight:700;line-height:1.2}
+.topbar h1 span{display:block;font-size:10px;font-weight:400;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.topbar-actions{display:flex;gap:8px}
+.btn-icon{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);
+  color:#fff;border-radius:8px;width:38px;height:38px;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:17px;transition:background .2s;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-icon:hover{background:rgba(255,255,255,.22)}
+
+/* ── Layout ───────────────────────────────────────────────── */
+.main{max-width:900px;margin:0 auto;padding:16px}
+
+/* ── Card ─────────────────────────────────────────────────── */
+.card{
+  background:var(--card);border-radius:var(--radius);
+  box-shadow:var(--shadow);margin-bottom:16px;overflow:hidden;
+}
+.card-header{
+  padding:12px 16px;display:flex;align-items:center;gap:10px;
+  border-bottom:1px solid var(--border);
+}
+.card-header-icon{
+  width:28px;height:28px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;
+}
+.card-header h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)}
+.card-body{padding:16px}
+
+/* ── Form fields ─────────────────────────────────────────── */
+.field{margin-bottom:12px}
+.field label{
+  display:block;font-size:11px;font-weight:700;
+  text-transform:uppercase;letter-spacing:.06em;
+  color:var(--muted);margin-bottom:4px;
+}
+.field input,.field select{
+  width:100%;height:44px;padding:0 12px;
+  border:1.5px solid var(--inp-b);border-radius:8px;
+  background:var(--inp);color:var(--text);
+  font-size:14px;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s;
+  -webkit-appearance:none;appearance:none;
+}
+.field input:focus,.field select:focus{
+  outline:none;border-color:var(--mid);
+  box-shadow:0 0 0 3px rgba(34,89,168,.15);
+}
+.field select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center;
+  padding-right:32px;cursor:pointer;
+}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.field-row3{display:grid;grid-template-columns:1fr 1fr 80px;gap:8px}
+
+/* ── Itens ───────────────────────────────────────────────── */
+.items-header{
+  display:grid;
+  grid-template-columns:28px 1fr 100px 60px 100px 108px 36px;
+  gap:6px;padding:8px 12px;
+  background:var(--navy);border-radius:8px 8px 0 0;
+}
+.items-header span{
+  font-size:10px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.07em;color:rgba(255,255,255,.75);
+}
+.items-header span.right{text-align:right}
+.items-list{border:1.5px solid var(--border);border-top:none;border-radius:0 0 8px 8px;overflow:hidden}
+
+.item-row{
+  display:grid;
+  grid-template-columns:28px 1fr 100px 60px 100px 108px 36px;
+  gap:6px;align-items:center;padding:6px 12px;
+  border-bottom:1px solid var(--border);
+  transition:background .15s;
+  min-height:52px;
+}
+.item-row:last-child{border-bottom:none}
+.item-row:nth-child(even){background:#f8fafd}
+.item-row:nth-child(odd){background:#fff}
+
+.item-num{
+  font-size:11px;font-weight:800;color:var(--mid);
+  text-align:center;
+}
+.item-row select,.item-row input[type=number]{
+  width:100%;height:36px;padding:0 8px;
+  border:1.5px solid var(--inp-b);border-radius:6px;
+  background:var(--inp);color:var(--text);
+  font-size:12px;font-family:inherit;
+  -webkit-appearance:none;appearance:none;
+}
+.item-row select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2364748b' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 8px center;
+  padding-right:24px;cursor:pointer;
+}
+.item-row select:focus,.item-row input:focus{
+  outline:none;border-color:var(--mid);
+  box-shadow:0 0 0 2px rgba(34,89,168,.15);
+}
+.item-row input[type=number]{text-align:center}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none}
+
+.val-calc{font-size:12px;font-weight:600;color:var(--text);text-align:right}
+.val-total{font-size:13px;font-weight:800;color:var(--green);text-align:right}
+.val-empty{color:var(--muted);font-size:11px;text-align:right}
+
+.btn-del{
+  width:28px;height:28px;border-radius:6px;
+  background:#fee2e2;border:none;color:var(--red);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:15px;transition:background .2s;
+  -webkit-tap-highlight-color:transparent;justify-self:center;
+}
+.btn-del:hover{background:#fca5a5}
+
+/* ── Add item button ─────────────────────────────────────── */
+.btn-add{
+  width:100%;height:44px;border-radius:8px;
+  background:rgba(34,89,168,.07);border:2px dashed var(--mid);
+  color:var(--mid);font-size:13px;font-weight:700;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;
+  transition:all .2s;margin-top:10px;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-add:hover{background:rgba(34,89,168,.14)}
+
+/* ── Totals ───────────────────────────────────────────────── */
+.totals-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.total-box{
+  padding:14px 16px;border-radius:10px;
+  display:flex;flex-direction:column;gap:4px;
+}
+.total-box.main-total{
+  background:linear-gradient(135deg,var(--amber) 0%,var(--amber2) 100%);
+  grid-column:1/-1;
+}
+.total-box.sub{background:var(--inp);border:1.5px solid var(--border)}
+.total-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;opacity:.7}
+.total-value{font-size:22px;font-weight:900;color:var(--navy)}
+.total-box.main-total .total-label{color:var(--navy)}
+.total-box.main-total .total-value{font-size:28px;color:var(--navy)}
+.total-box.sub .total-value{font-size:17px;color:var(--text)}
+
+/* ── Action buttons ──────────────────────────────────────── */
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.btn{
+  height:48px;border-radius:10px;border:none;
+  font-size:14px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;-webkit-tap-highlight-color:transparent;
+}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--blue)}
+.btn-secondary{background:var(--green);color:#fff}
+.btn-secondary:hover{filter:brightness(1.1)}
+.btn-outline{background:#fff;color:var(--navy);border:2px solid var(--border)}
+.btn-outline:hover{border-color:var(--mid);color:var(--mid)}
+
+/* ── Toast ───────────────────────────────────────────────── */
+.toast{
+  position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);
+  background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;
+  font-size:13px;font-weight:600;z-index:999;
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;
+  box-shadow:0 4px 20px rgba(0,0,0,.3);
+}
+.toast.show{transform:translateX(-50%) translateY(0)}
+
+/* ── Install banner ──────────────────────────────────────── */
+.install-banner{
+  margin-bottom:16px;background:linear-gradient(135deg,var(--blue),var(--navy));
+  color:#fff;border-radius:var(--radius);padding:14px 16px;
+  display:flex;align-items:center;gap:12px;
+}
+.install-banner p{font-size:12px;line-height:1.5;flex:1}
+.install-banner strong{font-size:13px;display:block;margin-bottom:2px}
+.btn-install{
+  background:var(--amber);color:var(--navy);
+  border:none;border-radius:8px;padding:8px 14px;
+  font-size:12px;font-weight:800;cursor:pointer;white-space:nowrap;
+  -webkit-tap-highlight-color:transparent;
+}
+.btn-close-banner{
+  background:none;border:none;color:rgba(255,255,255,.6);
+  font-size:18px;cursor:pointer;padding:4px;
+}
+
+/* ── Badge offline ────────────────────────────────────────── */
+.offline-badge{
+  display:none;background:#ef4444;color:#fff;
+  font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;
+  position:absolute;top:8px;right:8px;
+}
+body.offline .offline-badge{display:block}
+
+/* ── Print ───────────────────────────────────────────────── */
+@media print{
+  .topbar,.btn-add,.btn-del,.actions,.install-banner,
+  .no-print{display:none!important}
+  body{background:#fff}
+  .card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  .items-header,.item-row{grid-template-columns:28px 1fr 90px 50px 90px 100px}
+  .item-row .btn-del{display:none}
+  .total-box.main-total{background:#f0a500!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+
+/* ── Mobile tweaks ───────────────────────────────────────── */
+@media(max-width:600px){
+  .totals-grid{grid-template-columns:1fr}
+  .total-box.main-total{grid-column:auto}
+  .actions{grid-template-columns:1fr}
+  .items-header,.item-row{
+    grid-template-columns:24px 1fr 80px 50px 90px 36px;
+  }
+  .items-header .h-ind,.item-row .val-ind{display:none}
+  .field-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-title">
+    <div class="topbar-icon">🏗️</div>
+    <h1>Simulador de Locação<span>Ferramenta Comercial</span></h1>
+  </div>
+  <div class="topbar-actions" style="position:relative">
+    <button class="btn-icon" onclick="printOrcamento()" title="Imprimir orçamento">🖨️</button>
+    <button class="btn-icon" onclick="novoOrcamento()" title="Novo orçamento">🗑️</button>
+    <span class="offline-badge">OFFLINE</span>
+  </div>
+</div>
+
+<div class="main">
+  <div id="installBanner" class="install-banner" style="display:none">
+    <span style="font-size:28px">📲</span>
+    <p><strong>Instalar no dispositivo</strong>Use sem internet, acesse direto da tela inicial.</p>
+    <button class="btn-install" onclick="installApp()">Instalar</button>
+    <button class="btn-close-banner" onclick="closeBanner()">✕</button>
+  </div>
+
+  <!-- CLIENTE -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon" style="background:#e0eaff">👤</div>
+      <h2>Dados do Cliente</h2>
+    </div>
+    <div class="card-body">
+      <div class="field-row">
+        <div class="field">
+          <label>Nome do Cliente *</label>
+          <input type="text" id="clienteNome" placeholder="Nome completo ou empresa" autocomplete="organization"/>
+        </div>
+        <div class="field">
+          <label>Data do Orçamento</label>
+          <input type="date" id="dataOrcamento"/>
+        </div>
+      </div>
+      <div class="field">
+        <label>Observações</label>
+        <input type="text" id="obsCliente" placeholder="Endereço de entrega, contato, condições especiais…"/>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITENS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon" style="background:#fef3c7">🔧</div>
+      <h2>Itens do Orçamento</h2>
+    </div>
+    <div class="card-body" style="padding:12px">
+      <div class="items-header">
+        <span>#</span>
+        <span>Equipamento</span>
+        <span>Período</span>
+        <span>Qtd</span>
+        <span class="right">Vlr Unit.</span>
+        <span class="right h-ind">Indenização</span>
+        <span></span>
+      </div>
+      <div class="items-list" id="itemsList"></div>
+      <button class="btn-add" onclick="addItem()">
+        <span style="font-size:18px">＋</span> Adicionar equipamento
+      </button>
+    </div>
+  </div>
+
+  <!-- TOTAIS -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-header-icon" style="background:#dcfce7">💰</div>
+      <h2>Resumo do Orçamento</h2>
+    </div>
+    <div class="card-body">
+      <div class="totals-grid">
+        <div class="total-box main-total">
+          <span class="total-label">Valor Total da Locação</span>
+          <span class="total-value" id="totalGeral">R$ 0,00</span>
+        </div>
+        <div class="total-box sub">
+          <span class="total-label">Total Indenização</span>
+          <span class="total-value" id="totalIndeniz">R$ 0,00</span>
+        </div>
+        <div class="total-box sub">
+          <span class="total-label">Itens preenchidos</span>
+          <span class="total-value" id="totalItens">0</span>
+        </div>
+      </div>
+      <div class="actions" style="margin-top:14px">
+        <button class="btn btn-primary" onclick="printOrcamento()">🖨️ &nbsp;Imprimir / PDF</button>
+        <button class="btn btn-secondary" onclick="copiarResumo()">📋 &nbsp;Copiar Resumo</button>
+      </div>
+      <div class="actions" style="margin-top:8px">
+        <button class="btn btn-outline" onclick="novoOrcamento()" style="grid-column:1/-1">🗑️ &nbsp;Limpar e novo orçamento</button>
+      </div>
+    </div>
+  </div>
+
+  <p style="text-align:center;font-size:11px;color:var(--muted);padding-bottom:12px">
+    * Valores sujeitos a alteração sem aviso prévio. Consulte nossa equipe para condições especiais.
+  </p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── Dados de equipamentos ──────────────────────────────────────────────────
+const EQUIP = [
+  ["ALISADORA DE CONCRETO 36\"",8000,150,300,450,700],
+  ["ASPIRADOR DE PÓ 25L 220V",2000,90,170,250,320],
+  ["ASPIRADOR DE PÓ E ÁGUA MAX TURBO 50L",2500,100,180,260,300],
+  ["BALDE 50L PARA GUINCHO DE COLUNA",640,50,50,50,50],
+  ["BETONEIRA 200L MONOFÁSICA 220V",3500,100,230,260,320],
+  ["BETONEIRA 400L MONOFÁSICA 220V",5200,100,195,270,420],
+  ["BOMBA MANGOTE 2\"",1800,100,192,228,276],
+  ["BOMBA MANGOTE 3\"",1800,60,200,230,280],
+  ["BOMBA SUBMERSA ELÉTRICA MONOFÁSICA 2\" 220V",1500,90,250,300,400],
+  ["BOMBA SUBMERSA ELÉTRICA MONOFÁSICA 3\" 220V",1600,100,280,350,460],
+  ["CABO EXT. PP 3 X 2,5MM 20 MTS",280,15,30,45,60],
+  ["CABO EXT. PP 3 X 2,5MM 30 MTS",420,23,45,68,90],
+  ["CARRINHO P/ TRANSPORTE 4 RODAS",850,50,80,120,160],
+  ["COMPACTADOR ELÉTRICO MONOFÁSICO 220V",13000,100,400,550,700],
+  ["COMPACTADOR SOLO GASOLINA 4 TEMPOS (SAPO)",14000,95,380,650,900],
+  ["COMPRESSOR DE AR DIRETO (TUFÃO) 40 LIBRAS 220V",900,60,120,150,180],
+  ["COMPRESSOR DE AR ELÉTRICO 10PCM",2400,90,250,300,400],
+  ["COMPRESSOR DE AR ELÉTRICO 8PCM",1600,75,155,225,300],
+  ["CORTADORA DE PISO A GASOLINA 350MM",7500,120,350,500,750],
+  ["CORTADORA DE PISO A GASOLINA 450MM",10000,150,450,650,850],
+  ["CORTADORA DE PORCELANATO MANUAL",2000,90,200,250,300],
+  ["DIAGONAL P/ TRAVAMENTO DE 1.00 X 1.00M",120,3,3,4,6],
+  ["DIAGONAL P/ TRAVAMENTO DE 1.00 X 1.50M",120,3,3,4,6],
+  ["ENCERADEIRA IND 350MM 220V",2000,42,100,150,250],
+  ["ENCERADEIRA IND 400MM 220V",2200,51,140,200,300],
+  ["ESCADA DE FIBRA EXTENSÍVEL 10,20MTS",2000,60,170,220,260],
+  ["ESCADA DE FIBRA EXTENSÍVEL 7,20MTS",2400,60,110,180,240],
+  ["ESCADA DE FIBRA EXTENSÍVEL 8,40MTS",1500,50,120,170,240],
+  ["ESCADA DE FIBRA TESOURA 5MTS",1000,50,70,90,100],
+  ["ESCADA P/ ANDAIME 1,00M",200,18,20,23,25],
+  ["ESCADA P/ ANDAIME 2,00M",220,18,20,23,25],
+  ["ESCORA METALICA 3,20",250,5,5,7,13],
+  ["ESCORAS METALICA DE 3,00 A 4,50M",400,4,7,9,13],
+  ["ESCOVA DE NYLON COM FLANGE - 350MM",170,20,20,75,75],
+  ["ESCOVA DE NYLON COM FLANGE - 400MM",270,30,30,75,75],
+  ["ESMERILHADEIRA ANGULAR 4.1/2\" 220V",550,40,85,100,120],
+  ["ESMERILHADEIRA ANGULAR 7\" 220V",780,60,95,120,160],
+  ["ESMERILHADEIRA ANGULAR 9\" 220V",900,80,100,130,180],
+  ["EXTENSÃO DE 3M - 3 VIAS",250,10,25,30,60],
+  ["EXTRATORA LIMPADORA DE ESTOFADO E CARPETE 220V",3200,90,300,400,500],
+  ["FURADEIRA DE IMPACTO 1/2\" 220V",1200,45,90,120,170],
+  ["FURADEIRA DE IMPACTO 5/8\" 220V",2000,60,120,160,200],
+  ["GERADOR A GASOLINA 2,5KVA",2200,68,200,230,370],
+  ["GERADOR A GASOLINA 6,5KVA",4800,120,250,500,900],
+  ["GERADOR A GASOLINA 8KVA",6500,110,400,700,900],
+  ["GUINCHO DE COLUNA 400KG MONOFASICO COM BALDE E PEDETAL",6510,150,270,360,600],
+  ["GUINCHO DE COLUNA 200KG 220V",5800,90,250,320,550],
+  ["GUINCHO DE ELEVAÇÃO 500KG TRIFASICA 220V LANCA 02 METROS TM500",12775,350,500,800,1200],
+  ["INVERSOR DE SOLDA 140A",1000,40,80,120,160],
+  ["INVERSOR DE SOLDA 200A",3000,60,120,180,250],
+  ["JOGO DE 4 PÁS PARA ALISADORA 36\" ACEPPI",500,200,400,400,400],
+  ["LAVADORA DE ALTA PRESSÃO 2200L",2400,70,250,350,400],
+  ["LAVADORA DE ALTA PRESSÃO 2500L",2800,150,490,590,800],
+  ["LIXADEIRA DE CINTA",1500,50,120,160,200],
+  ["LIXADEIRA DE PAREDE E TETO 220V",2500,150,250,350,500],
+  ["LIXADEIRA POLITRIZ ANGULAR 7\" 220V",1200,45,90,130,180],
+  ["LIXADEIRA ROTO ORBITAL 5\" 220V",600,50,80,130,170],
+  ["LIXADEIRA TREME-TREME 220V",420,40,70,90,120],
+  ["MANGOTE VIBRADOR 25MM X 5M",1200,40,85,110,150],
+  ["MANGOTE VIBRADOR 35MM X 5M",1400,45,100,130,180],
+  ["MANGOTE VIBRADOR 45MM X 5M",1600,50,105,135,200],
+  ["MANGOTE VIBRADOR 65MM X 5M",2000,60,115,140,220],
+  ["MANGOTE VIBRADOR ALTO FREQUENCIA PORTATIL 35MM 1,5 METROS",1000,100,156,208,260],
+  ["MANGOTE VIBRADOR ALTO FREQUENCIA PORTATIL 35MM 3,5 METROS",1700,120,156,208,260],
+  ["MANGUEIRA DE JARDIM 1/2\" X 15MTS",80,2,4,6,8],
+  ["MANGUEIRA FLEXÍVEL 2\" 10MTS",125,50,50,50,50],
+  ["MANGUEIRA FLEXÍVEL 3\" 10MTS",155,75,75,75,75],
+  ["MARTELETE PERFURADOR SDS PLUS 2,4 KG 220V",800,55,120,160,210],
+  ["MARTELETE PERFURADOR SDS PLUS 4 KG 220V",3500,100,220,300,350],
+  ["MARTELO PERFURADOR SDS MAX 5 KG 220V",4500,90,320,480,570],
+  ["MARTELO ROMPEDOR 05 KG 220V",2300,100,300,450,550],
+  ["MARTELO ROMPEDOR 10 KG 220V",5500,130,400,500,670],
+  ["MARTELO ROMPEDOR 15 KG 220V",9000,100,350,550,750],
+  ["MARTELO ROMPEDOR 30 KG 220V",13000,180,600,800,950],
+  ["MISTURADOR DE ARGAMASSA ELÉTRICO",1000,50,100,200,250],
+  ["MOTOR ACIONADOR A GASOLINA",1600,80,150,200,250],
+  ["MOTOR PARA VIBRADOR ALTO FREQUENCIA",1600,55,135,165,200],
+  ["MOTOR VIBRADOR ELETRICO MONOFASICO 220V",2800,70,150,200,250],
+  ["NIVEL A LASER DE LINHA",700,50,110,160,200],
+  ["PAINEL 1,00M GUARDA CORPO C/ PORTA",450,24,24,26,30],
+  ["PAINEL 1,00M GUARDA CORPO S/ PORTA",450,24,24,26,30],
+  ["PAINEL 1,50M GUARDA CORPO C/ PORTA",450,24,24,26,30],
+  ["PAINEL 1,50M GUARDA CORPO S/ PORTA",450,24,24,26,30],
+  ["PAINEL 1.00 X 1.00M",350,3,3,6,9],
+  ["PAINEL 1.00 X 1.50M",350,8,8.5,10,11],
+  ["PALETEIRA MANUAL",2890,50,180,250,300],
+  ["PARAFUSADEIRA E FURADEIRA A BATERIA 1/2\" 18V",1000,80,210,280,320],
+  ["PERFURADOR DE SOLO 2T GASOLINA",1700,100,230,260,420],
+  ["PISTOLA DE PINTURA PARA COMPRESSOR DE AR",200,20,25,30,35],
+  ["PITOLA",90,20,25,30,35],
+  ["PLACA VIBRATÓRIA 100KG",10000,120,400,550,750],
+  ["PLACA VIBRATÓRIA 85KG",6000,110.5,400,500,650],
+  ["PLAINA MANUAL ELETRICA 220V",1000,50,80,130,180],
+  ["PLATAFORMA PARA ANDAIME DE 1,5M",350,15,17,19.5,21],
+  ["PLATAFORMA PARA ANDAIME DE 1M",350,10,12,14,18],
+  ["POLICORTE CORTADORA DE METAIS 220V",1300,70,180,280,350],
+  ["POLITRIZ DE PISO ELETRICA 220V",12000,170,450,700,980],
+  ["PONTEITO 28MM",350,15,15,15,15],
+  ["PONTEITO SDS MAX",150,12,12,12,12],
+  ["REBARBARADORA DE CONCRETO",4929,100,250,300,380],
+  ["ROÇADEIRA GASOLINA 2 TEMPOS",2500,90,300,450,600],
+  ["ROÇADEIRA GASOLINA 4 TEMPOS",2500,90,300,450,600],
+  ["RODA PARA ANDAIME",180,5,8,12,18],
+  ["SAPATA AJUSTAVEL",140,3,3,4,6],
+  ["SAPATA FIXA",85,6,7,8,10],
+  ["SERRA ANGULAR 350MM (15\") 220V",7200,220,420,740,980],
+  ["SERRA CIRCULAR 7\" 1/4 220V",1000,50,90,140,180],
+  ["SERRA CIRCULAR 9\" 1/4 220V",1850,80,110,160,220],
+  ["SERRA MARMORE 4.1/2\" 220V",500,35,70,90,120],
+  ["SERRA MEIA ESQUADRIA 10\" 220V",3000,100,300,470,580],
+  ["SERRA TICO TICO 220V",700,40,80,120,180],
+  ["SOPRADOR TERMICO 2000W 220V",850,30,80,120,180],
+  ["TALHADEIRA 28MM",350,15,15,15,15],
+  ["TALHADEIRA LARGA SDS PLUS 14 X 250 X 50",190,12,12,12,12],
+  ["TALHADEIRA SDS-MAX A18X400X75 MM - STMACO",200,12,12,12,12],
+  ["TALHADEIRA SDS MAX",150,12,12,12,12],
+  ["TRANSFORMADOR 7000VA",700,50,70,80,100],
+  ["TRIPÉ PARA NÍVEL A LASER DE LINHA",436,30,30,30,30],
+];
+
+// ── Lookup ─────────────────────────────────────────────────────────────────
+const equipMap = {};
+EQUIP.forEach(e => { equipMap[e[0]] = e; });
+const periodoIdx = {Diaria:2, Semanal:3, Quinzenal:4, Mensal:5};
+
+function getPreco(nome, periodo) {
+  const e = equipMap[nome]; if(!e) return null;
+  return e[periodoIdx[periodo]] ?? null;
+}
+function getIndeniz(nome, qty) {
+  const e = equipMap[nome]; if(!e) return null;
+  return e[1] * qty;
+}
+
+// ── Formatação ─────────────────────────────────────────────────────────────
+function brl(v) {
+  return v == null ? '—' : v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+}
+
+// ── Estado ─────────────────────────────────────────────────────────────────
+let items = [];
+let itemCounter = 0;
+
+// ── Render de um item ───────────────────────────────────────────────────────
+function createItemRow(id, num) {
+  const row = document.createElement('div');
+  row.className = 'item-row';
+  row.id = `row-${id}`;
+
+  // Opções de equipamento
+  const eqOpts = EQUIP.map(e =>
+    `<option value="${e[0].replace(/"/g,'&quot;')}">${e[0]}</option>`
+  ).join('');
+
+  row.innerHTML = `
+    <div class="item-num" id="num-${id}">${num}</div>
+    <select id="eq-${id}" onchange="calcRow(${id})">
+      <option value="">— selecione —</option>
+      ${eqOpts}
+    </select>
+    <select id="per-${id}" onchange="calcRow(${id})">
+      <option value="Diaria">Diária</option>
+      <option value="Semanal">Semanal</option>
+      <option value="Quinzenal">Quinzenal</option>
+      <option value="Mensal">Mensal</option>
+    </select>
+    <input type="number" id="qty-${id}" value="1" min="1" oninput="calcRow(${id})"/>
+    <div id="vu-${id}" class="val-empty right">—</div>
+    <div id="vt-${id}" class="val-empty right val-ind">—</div>
+    <button class="btn-del" onclick="removeItem(${id})" title="Remover">✕</button>
+  `;
+  return row;
+}
+
+function calcRow(id) {
+  const eqSel = document.getElementById(`eq-${id}`);
+  const perSel = document.getElementById(`per-${id}`);
+  const qtySel = document.getElementById(`qty-${id}`);
+  const vuEl   = document.getElementById(`vu-${id}`);
+  const vtEl   = document.getElementById(`vt-${id}`);
+
+  const nome = eqSel?.value;
+  const per  = perSel?.value;
+  const qty  = parseInt(qtySel?.value)||1;
+
+  const preco = nome ? getPreco(nome, per) : null;
+  const ind   = nome ? getIndeniz(nome, qty) : null;
+  const total = preco != null ? preco * qty : null;
+
+  // Salva no estado
+  const item = items.find(i=>i.id===id);
+  if(item){ item.nome=nome; item.per=per; item.qty=qty; item.preco=preco; item.total=total; item.ind=ind; }
+
+  vuEl.textContent  = preco != null ? brl(preco) : '—';
+  vuEl.className    = preco != null ? 'val-calc right' : 'val-empty right';
+  vtEl.textContent  = ind != null ? brl(ind) : '—';
+  vtEl.className    = ind != null ? 'val-calc right val-ind' : 'val-empty right val-ind';
+
+  updateTotals();
+}
+
+function addItem() {
+  itemCounter++;
+  const id = itemCounter;
+  items.push({id, nome:'', per:'Diaria', qty:1, preco:null, total:null, ind:null});
+  const num = items.length;
+  const list = document.getElementById('itemsList');
+  list.appendChild(createItemRow(id, num));
+  // Scroll para o novo item
+  document.getElementById(`row-${id}`).scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+function removeItem(id) {
+  if(items.length <= 1){ showToast('⚠️ Mantenha ao menos um item'); return; }
+  items = items.filter(i=>i.id!==id);
+  document.getElementById(`row-${id}`)?.remove();
+  // Renumera
+  items.forEach((it, idx) => {
+    const numEl = document.getElementById(`num-${it.id}`);
+    if(numEl) numEl.textContent = idx+1;
+  });
+  updateTotals();
+}
+
+function updateTotals() {
+  let totalLoc = 0, totalInd = 0, count = 0;
+  items.forEach(i => {
+    if(i.total != null){ totalLoc += i.total; count++; }
+    if(i.ind != null) totalInd += i.ind;
+  });
+  document.getElementById('totalGeral').textContent = brl(totalLoc);
+  document.getElementById('totalIndeniz').textContent = brl(totalInd);
+  document.getElementById('totalItens').textContent = `${count} item${count!==1?'s':''}`;
+  salvarLocal();
+}
+
+// ── Toast ──────────────────────────────────────────────────────────────────
+function showToast(msg, dur=2500) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), dur);
+}
+
+// ── Novo orçamento ─────────────────────────────────────────────────────────
+function novoOrcamento() {
+  if(!confirm('Limpar todos os dados e iniciar novo orçamento?')) return;
+  document.getElementById('clienteNome').value = '';
+  document.getElementById('obsCliente').value = '';
+  document.getElementById('dataOrcamento').value = today();
+  document.getElementById('itemsList').innerHTML = '';
+  items = []; itemCounter = 0;
+  addItem();
+  showToast('✅ Novo orçamento iniciado');
+}
+
+// ── Copiar resumo ──────────────────────────────────────────────────────────
+function copiarResumo() {
+  const cliente = document.getElementById('clienteNome').value || '(não informado)';
+  const data = document.getElementById('dataOrcamento').value || today();
+  const obs  = document.getElementById('obsCliente').value;
+  let txt = `ORÇAMENTO DE LOCAÇÃO\nData: ${data}\nCliente: ${cliente}\n`;
+  if(obs) txt += `Obs: ${obs}\n`;
+  txt += `\n${'─'.repeat(50)}\n`;
+  let totalLoc=0, totalInd=0;
+  items.filter(i=>i.nome).forEach((i,idx)=>{
+    const perLabel = {Diaria:'Diária',Semanal:'Semanal',Quinzenal:'Quinzenal',Mensal:'Mensal'}[i.per]||i.per;
+    txt += `${idx+1}. ${i.nome}\n   ${perLabel} x${i.qty} — ${brl(i.total)}\n`;
+    if(i.total) totalLoc+=i.total;
+    if(i.ind)   totalInd+=i.ind;
+  });
+  txt += `${'─'.repeat(50)}\nVALOR TOTAL: ${brl(totalLoc)}\nTotal Indenização: ${brl(totalInd)}\n`;
+  txt += `\n* Valores sujeitos a alteração sem aviso prévio.`;
+  navigator.clipboard?.writeText(txt)
+    .then(()=>showToast('✅ Resumo copiado!'))
+    .catch(()=>showToast('❌ Não foi possível copiar'));
+}
+
+// ── Imprimir ───────────────────────────────────────────────────────────────
+function printOrcamento() {
+  const cliente = document.getElementById('clienteNome').value;
+  if(!cliente){ showToast('⚠️ Informe o nome do cliente antes de imprimir'); return; }
+  window.print();
+}
+
+// ── Local storage ──────────────────────────────────────────────────────────
+function salvarLocal() {
+  try {
+    const data = {
+      cliente: document.getElementById('clienteNome').value,
+      data: document.getElementById('dataOrcamento').value,
+      obs: document.getElementById('obsCliente').value,
+      items: items.map(i=>({id:i.id,nome:i.nome,per:i.per,qty:i.qty})),
+      counter: itemCounter,
+    };
+    localStorage.setItem('orcamento_v1', JSON.stringify(data));
+  } catch(e){}
+}
+
+function carregarLocal() {
+  try {
+    const raw = localStorage.getItem('orcamento_v1');
+    if(!raw) return false;
+    const data = JSON.parse(raw);
+    document.getElementById('clienteNome').value = data.cliente||'';
+    document.getElementById('obsCliente').value  = data.obs||'';
+    document.getElementById('dataOrcamento').value = data.data||today();
+    if(data.items?.length){
+      itemCounter = data.counter||0;
+      const list = document.getElementById('itemsList');
+      list.innerHTML='';
+      items=[];
+      data.items.forEach((it,idx)=>{
+        items.push({id:it.id,nome:it.nome,per:it.per,qty:it.qty,preco:null,total:null,ind:null});
+        list.appendChild(createItemRow(it.id,idx+1));
+        // Restaura valores
+        setTimeout(()=>{
+          const eqEl  = document.getElementById(`eq-${it.id}`);
+          const perEl = document.getElementById(`per-${it.id}`);
+          const qtyEl = document.getElementById(`qty-${it.id}`);
+          if(eqEl)  eqEl.value  = it.nome;
+          if(perEl) perEl.value = it.per;
+          if(qtyEl) qtyEl.value = it.qty;
+          calcRow(it.id);
+        },0);
+      });
+      return true;
+    }
+  } catch(e){}
+  return false;
+}
+
+// ── Auto-save em campos do cliente ────────────────────────────────────────
+['clienteNome','dataOrcamento','obsCliente'].forEach(id=>{
+  document.getElementById(id)?.addEventListener('input', salvarLocal);
+});
+
+// ── PWA Install ────────────────────────────────────────────────────────────
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById('installBanner').style.display='flex';
+});
+function installApp() {
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(()=>{ deferredPrompt=null; closeBanner(); });
+}
+function closeBanner() {
+  document.getElementById('installBanner').style.display='none';
+}
+
+// ── Offline ────────────────────────────────────────────────────────────────
+function checkOnline() {
+  document.body.classList.toggle('offline', !navigator.onLine);
+}
+window.addEventListener('online',  checkOnline);
+window.addEventListener('offline', checkOnline);
+checkOnline();
+
+// ── Service Worker ─────────────────────────────────────────────────────────
+if('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+
+// ── Helpers ────────────────────────────────────────────────────────────────
+function today() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ── Init ───────────────────────────────────────────────────────────────────
+document.getElementById('dataOrcamento').value = today();
+if(!carregarLocal()) addItem();
+</script>
+</body>
+</html>
